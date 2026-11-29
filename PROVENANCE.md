@@ -1,15 +1,16 @@
 # Provenance
 
 This repository takes its Command side from `sequeless/sequeless-prototype`. The code was copied, not moved: the prototype
-keeps its copies until its cut-over commit (spec 18 unit U11), which names this repository and the import SHA below.
+kept its copies until its cut-over commit (spec 18 unit U11, prototype #233, `6885cea`), which named this repository and
+the import SHA below.
 
 | Field | Value |
 |---|---|
 | Source repository | `sequeless/sequeless-prototype` |
 | Import SHA | `429b2de` (prototype `origin/main`, "Spec 18 U6 PR-2: delete the query-side testkit, add query-testkit to the host tests (Refs #46) (#232)") |
 | Spec | `docs/extraction/spec-18-prototype-stage5-final-fold.md` in the prototype, sections 5 and 10 (`Refs sequeless/sequeless-prototype#46`) |
-| Copy made | 2026-11-27, spec 18 unit U8, on branch `spec-18-u7-scaffold` (PR #2) |
-| Merge date | Recorded when PR #2 merges. The merge is a later step, after the owner's SonarCloud import. |
+| Copy made | 2026-11-27, spec 18 unit U8, on branch `spec-18-u7-scaffold`. PR #2 was closed unmerged; the copy merged as PR #3. |
+| Merge date | 2026-11-27T21:25:37Z, PR #3 (merge commit `7bde567`). |
 
 ## Source paths
 
