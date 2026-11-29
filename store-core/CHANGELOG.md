@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/sequeless/sequeless-store/compare/store-core-v0.1.0...store-core-v0.1.1) (2026-11-29)
+
+
+### Documentation
+
+* PropertyRef javadoc records the kept split and host bridge ([15613c1](https://github.com/sequeless/sequeless-store/commit/15613c1e3b80c56c40a300f141df12e9ced6e75b))
+
 ## 0.1.0 (2026-11-27)
 
 
