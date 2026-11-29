@@ -70,7 +70,7 @@ Everything in the copy is the import SHA's content, except the following. Each c
 
 - **Host rule `noAdapterDependsOnCore` (adapters must not depend on core).** It covers `org.sequeless.store.postgres..`,
   but store-core's test cannot see the adapter classes, so the rule cannot run there. It is not carried in U8. The host's
-  `ArchitectureTest` keeps the rule, and it applies to these classes once they are on the host's classpath (U11). Whether
+  `ArchitectureTest` keeps the rule, and it applies to these classes since U11 (prototype #233, `6885cea`) put them on the host's classpath. Whether
   to add it to this repository is an open placement question for the Navigator, because spec G3 places the store rules in store-core.
 - **Stale javadoc in the copy.** Some copied javadoc still names the prototype host's `sequeless-app` ArchUnit rules, names
   `PostgresPersistenceAutoConfiguration` as work that "lands in" a later unit (in `store.postgres`'s `package-info`), and says
@@ -84,11 +84,11 @@ Everything in the copy is the import SHA's content, except the following. Each c
 
 ## Host-only, not copied
 
-These stay in the prototype host until the fold units (spec section 10):
+These stay in the prototype host and are not copied to this repository:
 
 - `PostgresPersistenceAutoConfiguration`, `PostgresPersistenceProperties`, `PostgresAdapterDescriptorProvider` and
   `PostgresMigratingDataSource`, and their Spring registration files (Q8, Q-A).
 - The frozen directories `frozen-migrations/3328993` and `frozen-migrations/fbb82c5` (Q-B).
 - The Query migration set and `frozen-migrations/post-p7/query` (retired from this repository, Q15 and Q23).
-- `AdapterDescriptor`, `AdapterDescriptorProvider` and `SpiVersion` in the root `sequeless-spi` module (Q22).
+- `AdapterDescriptor`, `AdapterDescriptorProvider` and `SpiVersion` in `sequeless-app` under `org.sequeless.spi` (moved from the root `sequeless-spi` module by U12d, #237; Q22).
 - The Query and browse ports and their types under `org.sequeless.spi.query`.
