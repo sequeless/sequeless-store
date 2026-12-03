@@ -10,14 +10,18 @@ Design decisions in this project should prioritise:
 
 ## Architectural pattern: hexagonal (ports and adapters)
 
-Each module splits into three layers, enforced by `BoundaryRulesTest`:
+`store-core` has three layers. `ArchitectureTest` (`store-core/src/test/java/org/sequeless/store/ArchitectureTest.java`)
+enforces the rules between them:
 
-- **`api`**: the types callers use. Public.
-- **`spi`**: the ports that adapters implement. Public.
-- **`internal`**: implementation detail. Not reachable from outside the module.
+- **`org.sequeless.store.api`**: the inbound types that callers use. Public.
+- **`org.sequeless.store.spi`, `org.sequeless.spi.object` and `org.sequeless.spi.outbox`**: the ports that adapters
+  implement, and their value types. Public.
+- **`org.sequeless.store.core`**: the use cases. Their interfaces are in `org.sequeless.store.core.api`.
 
-Api and spi never depend on internal. Core modules take no Spring, Jena or Lombok dependency.
-Those belong in adapter modules. Maven dependency declarations enforce the rest.
+The api and spi layers use only the JDK, the released kernel and ontology contracts, and each other. The core layer
+also uses the expression API, the filter API, Jackson 2 databind and SLF4J. No layer uses Spring, Lombok or Jena, and
+the core layer does not use JDBC or Temporal. The parent POM Enforcer rule bans Spring, Jena and Lombok in `store-core`
+and `store-testkit`. Adapter modules, such as `store-postgres-jsonb-adapter`, can use Spring.
 
 ## Adapter strategy
 
