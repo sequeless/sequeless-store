@@ -6,21 +6,23 @@ breaking change for them.
 
 ## Tables
 
-| Table | Created by | Read by |
+| Table | Created by | Used by |
 |---|---|---|
 | `sq_object` | Command V1 | the Postgres adapter, the query adapter, and the search trigger (V6) |
 | `sq_ontology_document` | Command V1 | `ontology-postgres-adapter` (spec 18 U13), which reads it and ships no migration of its own |
-| `sq_outbox` | Command V1 (later columns and indexes in V3 to V11) | the outbox relay |
+| `sq_outbox` | Command V1, with columns or indexes from V3, V4, V5, V7 and V10 | the outbox relay |
 | `sq_automation_failure` | Command V12 | the automation failure recorder |
 
-`sq_object` also has a search-vector column and a trigger, both added in V6, and a GIN index on that column. The GIN index
-is not in this repository: it is part of the Query set in the host.
+`sq_object` also has a search-vector column and a trigger from V6, and a GIN index on that column. The Query set
+creates the GIN index, in `V2__search_gin_index.sql` of `query-postgres-jsonb-adapter` in `sequeless-query`.
 
 ## Migration history
 
-- The Command set is V1 and V3 to V12. There is no V2. The V2 that existed before the Query split was deleted at
-  `859a118` in the prototype, and it was the Query set's file, not a Command file. Do not renumber, and do not add a V2.
-- The history table is Flyway's default, `flyway_schema_history`. The Query set uses its own history table in the host.
+- The Command set is V1 and V3 to V12. It has no V2. In a database from before the Query split, the default history
+  table has a V2 row for the Query index and search DDL. Flyway reports that row as `MISSING_SUCCESS`. Do not
+  renumber, and do not add a V2.
+- The history table is Flyway's default, `flyway_schema_history`. The Query set uses its own history table,
+  `flyway_schema_history_query` (`PostgresMigrations.java:42`).
 - V1 to V12 are byte-identical to the prototype's files at the import SHA `429b2de` (see `PROVENANCE.md`). The frozen
   copies under `src/test/resources/frozen-migrations/{post-p2,post-p3,post-p4,post-p7}/command` must match the live files
   byte for byte. `PostgresMigrationFrozenSetsTest` checks both rules.

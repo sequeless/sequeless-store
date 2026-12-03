@@ -5,20 +5,18 @@
 Requires JDK 25. The Maven wrapper (`./mvnw`) is committed, so no local Maven install is needed.
 The devcontainer (`.devcontainer/`) provides a ready JDK 25 toolchain.
 
-Library modules build with `--release 21` through the `sequeless-build` parent. The build JDK is
-always 25 (#17 §1). Maven reads the `github` package registry, so a read token is needed:
+Each of the three modules compiles with `--release 25` (`maven.compiler.release` in its POM). The parent POM rejects a
+build JDK older than 25. Maven reads the `github` package registry, so a read token is necessary:
 
 ```bash
-export PACKAGES_READ_TOKEN=<PAT with read:packages>   # locally; CI reads the org secret
+export GITHUB_PACKAGES_TOKEN=<token with read:packages>
 make verify    # confirm a green baseline
 ```
 
-Your `~/.m2/settings.xml` needs a `github` server entry (`server-id: github`) with the same PAT.
+Add a server with the id `github` to `~/.m2/settings.xml`. Set its password to `${env.GITHUB_PACKAGES_TOKEN}`. The
+`sequeless-build` README shows the full entry. CI uses the organization secret `PACKAGES_READ_TOKEN` in its place.
 
-Until `sequeless-build` makes its first release, the parent, the reusable workflows and the
-Renovate preset cannot resolve. CI is expected to be red until then.
-
-There are no local git hooks. Conventional Commits are checked in CI, not on commit.
+The repository has no local git hooks. CI checks the PR title against Conventional Commits.
 
 ## Workflow
 
@@ -27,13 +25,14 @@ There are no local git hooks. Conventional Commits are checked in CI, not on com
 3. **Verify** with `make verify`.
 4. **Commit** using Conventional Commits.
 5. **Open a PR** following the template. The `pr-title.yml` check lints the PR title with commitlint.
-6. **Merge by squash.** The PR title becomes the commit on `main`. release-please reads it.
+6. **Merge by rebase.** The repository permits only rebase merges, so each commit of the PR goes to `main`.
+   release-please reads each commit message.
 
 ## Conventional Commits
 
 `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-Use `feat!:` or a `BREAKING CHANGE:` footer for majors. release-please derives versions and
-changelogs from these titles. Never hand-edit a `CHANGELOG.md`.
+Use `feat!:` or a `BREAKING CHANGE:` footer for majors. release-please calculates versions and changelogs from the
+commit messages on `main`. Never hand-edit a `CHANGELOG.md`.
 
 ## Recording a decision (ADR)
 
@@ -42,22 +41,12 @@ Context, Decision and Consequences. ADRs are immutable: supersede with a new one
 
 ## Quality gates
 
-Spotless (format), Enforcer (dependency hygiene, including the parent's Spring, Jena and Lombok
-ban on core modules), and ArchUnit (boundaries) all run in `make verify`. CodeQL and Sonar run in CI.
+`make verify` runs Spotless (format), the Enforcer rules, `dependency:analyze` and the ArchUnit rules in
+`ArchitectureTest`. The Enforcer bans Spring, Jena and Lombok in `store-core` and `store-testkit`. CI also builds the
+release-profile javadoc for each PR. The CodeQL workflow analyzes the Java code. SonarQube Cloud analyzes each PR
+through its GitHub app.
 
-## Coverage (JaCoCo) convention
+## Coverage (JaCoCo)
 
-JaCoCo instrumentation runs on `verify`, but the line-coverage `check` (`jacoco-check`
-execution) is **off by default** (`jacoco.check.skip=true` in `pom.xml`) — this repo has
-**not yet opted in**. A project opts in once it carries settled production logic by flipping
-the properties in `pom.xml`:
-
-```xml
-<properties>
-  <jacoco.check.skip>false</jacoco.check.skip>
-  <jacoco.line.min>0.32</jacoco.line.min> <!-- measured line coverage minus ~5pp -->
-</properties>
-```
-
-Set `jacoco.line.min` from the module's actually-measured coverage (see the report under
-`filter-core/target/site/jacoco/`), and ratchet it up over time rather than guessing a threshold now.
+The parent POM attaches the JaCoCo agent to the unit tests and the integration tests. At `verify`, JaCoCo writes a
+report for each module in `<module>/target/site/jacoco/`. The build has no coverage threshold.
