@@ -1,36 +1,10 @@
 # sequeless-store
 
-`sequeless-store` is the Command side store of a Sequeless host. It adds, edits, deletes and transitions business
-objects, and it writes an outbox entry for each change. It also calculates materialised properties. The PostgreSQL
-adapter keeps the objects and the outbox in JSONB tables, and it owns the Command table migrations.
+`sequeless-store` is a set of three Java libraries for the Command side of a Sequeless host. It adds, edits, deletes and transitions business objects, writes an outbox entry for each change and calculates materialised properties. The PostgreSQL adapter keeps the objects and the outbox in JSONB tables and owns the Command table migrations.
 
-## Status
+## Use it
 
-| Module | Version | First release | Latest release |
-|---|---|---|---|
-| `store-core` | 0.1.1 | 0.1.0, 2026-11-27 | 0.1.1, 2026-11-29 |
-| `store-testkit` | 0.2.0 | 0.1.0, 2026-11-27 | 0.2.0, 2026-11-29 |
-| `store-postgres-jsonb-adapter` | 0.2.0 | 0.1.0, 2026-11-27 | 0.2.0, 2026-11-29 |
-
-- All three modules are at versions before 1.0.
-- The release workflow publishes each version to GitHub Packages, at `https://maven.pkg.github.com/sequeless/sequeless-store`.
-- `sequeless-bom` 0.9.0 in `sequeless-build` manages these three versions.
-- The aggregator POM (`0.1.0-SNAPSHOT`) is for the build only. The build does not deploy it.
-
-## Who uses it
-
-- The prototype host, `sequeless-app` in `sequeless-prototype`, uses `store-core` and `store-postgres-jsonb-adapter`.
-  Its tests also use `store-testkit`.
-- The host implements the two ports that this repository does not implement. `PermitAllAuthorizationPort` implements
-  `AuthorizationPort`, and `ShaclValidationPort` implements `ValidationPort`.
-- The host builds the use cases and the adapters in its Spring configuration. Its `OutboxRelay` reads outbox rows through
-  `OutboxPort.claimNext`.
-- `ontology-postgres-adapter` in `sequeless-ontology` reads `sq_ontology_document`. Its tests use the migrations of
-  `store-postgres-jsonb-adapter` to make that table.
-- The Query side reads `sq_object`. [`docs/table-contract.md`](docs/table-contract.md) lists each table that other
-  repositories read.
-
-## How it fits the org
+The `sequeless-prototype` host uses these libraries. [Related repositories](#related-repositories) lists the other consumers. This repository has no Spring configuration. The host builds each use case and each adapter with its constructor.
 
 ```mermaid
 flowchart LR
@@ -64,27 +38,30 @@ flowchart LR
 
 Solid arrows show calls, builds and reads. Dotted arrows show which component implements a port.
 
-- This repository has no Spring configuration. The host builds each use case and each adapter with its constructor.
-- The store uses released contract libraries from `sequeless-kernel`, `sequeless-ontology`, `sequeless-expression` and
-  `sequeless-filter`.
-- The parent POM and the reusable CI, CodeQL and release workflows come from `sequeless-build`. Renovate updates their
-  versions.
-- The code is a copy of the Command side of the prototype, with the changes that [`PROVENANCE.md`](PROVENANCE.md) lists.
+Add `store-core` to a Maven project with this dependency. Use the version from [Status](#status). The other two modules use the same form.
+
+```xml
+<dependency>
+    <groupId>org.sequeless</groupId>
+    <artifactId>store-core</artifactId>
+    <version>VERSION</version>
+</dependency>
+```
 
 ## Modules
 
-| Module | Contents | Frameworks |
-|---|---|---|
-| `store-core` | The ports, the value types, the inbound API and the use cases | None. The Enforcer bans Spring, Jena and Lombok. |
-| `store-testkit` | Abstract contract tests, reference fixtures and the `workload` derivation plugin | None. The Enforcer bans Spring, Jena and Lombok. |
-| `store-postgres-jsonb-adapter` | The PostgreSQL adapters and the Command migrations V1 and V3 to V12 | Spring JDBC, Spring TX, Flyway and Jackson 3 |
+| Module | Purpose |
+|---|---|
+| [`store-core`](store-core/) | The ports, the value types, the inbound API and the use cases. It uses no framework: the Enforcer bans Spring, Jena and Lombok. |
+| [`store-testkit`](store-testkit/) | Abstract contract tests, reference fixtures and the `workload` derivation plugin. It uses no framework: the Enforcer bans Spring, Jena and Lombok. |
+| [`store-postgres-jsonb-adapter`](store-postgres-jsonb-adapter/) | The PostgreSQL adapters and the Command migrations V1 and V3 to V12. It uses Spring JDBC, Spring TX, Flyway and Jackson 3. |
 
 ```mermaid
 flowchart TD
-    parent["sequeless-build-parent 0.1.3"]
-    core["store-core 0.1.1"]
-    tk["store-testkit 0.2.0"]
-    pg["store-postgres-jsonb-adapter 0.2.0"]
+    parent["sequeless-build-parent"]
+    core["store-core"]
+    tk["store-testkit"]
+    pg["store-postgres-jsonb-adapter"]
     corelibs["kernel-identity, kernel-values, ontology-core, schema-contract, behaviour-contract, automation-contract, expression-api, filter-core, Jackson 2 databind"]
     tklibs["ontology-testfixtures, JUnit Jupiter API, AssertJ"]
     pglibs["Spring JDBC, Spring TX, Flyway, PostgreSQL driver, Jackson 3 databind"]
@@ -100,7 +77,6 @@ flowchart TD
 ```
 
 Each arrow shows a direct Maven dependency and its scope. `store-core` depends on no other module of this repository.
-Each module compiles for Java 25.
 
 ## Public contracts
 
@@ -164,6 +140,50 @@ rules for each change.
 `PostgresMigrations.migrate(DataSource, Consumer<DataSource>)` runs a hook between Command V6 and V7
 (`PostgresMigrations.java:54`, `:66`). [ADR 0001](docs/adr/0001-command-table-contract-and-query-coupling.md) records
 the reason.
+
+## Status
+
+| Module | Version | First release | Latest release |
+|---|---|---|---|
+| `store-core` | 0.1.1 | 0.1.0, 2026-11-27 | 0.1.1, 2026-11-29 |
+| `store-testkit` | 0.2.0 | 0.1.0, 2026-11-27 | 0.2.0, 2026-11-29 |
+| `store-postgres-jsonb-adapter` | 0.2.0 | 0.1.0, 2026-11-27 | 0.2.0, 2026-11-29 |
+
+- All three modules are at versions before 1.0.
+- The versions come from `.release-please-manifest.json`. release-please runs in manifest mode, with one package for each module (`release-please-config.json`).
+- Each package has its own tag, for example `store-core-v0.1.1`. The release workflow runs on each push to `main`. It calls the reusable `maven-release` workflow from `sequeless-build`.
+- release-please writes each module's `CHANGELOG.md`. Do not edit one by hand.
+- The release workflow publishes each version to GitHub Packages, at `https://maven.pkg.github.com/sequeless/sequeless-store`.
+- `sequeless-bom` in `sequeless-build` resolves these three modules. This repository imports `sequeless-bom` 0.3.2.
+- The aggregator POM (`0.1.0-SNAPSHOT`) is for the build only. The build does not deploy it.
+- On 2026-12-03, the Renovate dependency dashboard ([#1](https://github.com/sequeless/sequeless-store/issues/1)) shows these updates as waiting for their schedule:
+  - `sequeless-bom` from 0.3.2 to 0.9.0.
+  - `spring-boot-dependencies` from 4.1.1 to 4.2.0, and `jackson-bom`.
+  - `actions/checkout` and `actions/setup-node` to v7, and Node to 26, in the PR title workflow.
+  - A new digest of `actions/setup-java`.
+
+## Build and test
+
+Use JDK 25. Each module compiles for release 25. The repository includes the Maven wrapper, so a local Maven installation is not necessary. The devcontainer in `.devcontainer/` has JDK 25.
+
+Maven reads the parent POM and the Sequeless libraries from GitHub Packages. GitHub Packages requires a token, also for public packages. Set up the token once:
+
+1. Make a GitHub token with the `read:packages` scope.
+2. Export the token as `GITHUB_PACKAGES_TOKEN` before you run Maven.
+3. Add a server with the id `github` to `~/.m2/settings.xml`. Set its password to `${env.GITHUB_PACKAGES_TOKEN}`.
+
+The `sequeless-build` README shows the full server entry. CI uses the organization secret `PACKAGES_READ_TOKEN`, or the default `GITHUB_TOKEN` when that secret is not set.
+
+```bash
+make verify   # builds all modules, runs all tests and the quality gates (./mvnw -B verify)
+make test     # runs the unit tests only (./mvnw -B -DskipITs test); Docker is not necessary
+make fmt      # formats the Java code and the POMs (./mvnw -q spotless:apply)
+make new-adr title="Some decision"   # makes the next ADR file from docs/adr/_template.md
+```
+
+The integration tests in `store-postgres-jsonb-adapter` start PostgreSQL 18 in Docker through Testcontainers.
+
+If `spotless:check` fails at `verify`, run `make fmt`. Then run `make verify` again.
 
 ## How a write works
 
@@ -297,51 +317,10 @@ Source: `PostgresOutboxPort.java:69-152`.
   NULL.
 - Migrations V8, V9 and V11 set `processed_at` on open rows of older kinds, for example `ActionRequest`.
 
-## Build and test
-
-Use JDK 25. The repository includes the Maven wrapper, so a local Maven installation is not necessary. The devcontainer
-in `.devcontainer/` has JDK 25.
-
-| Command | Result |
-|---|---|
-| `make verify` | Builds all modules and runs all tests and quality gates (`./mvnw -B verify`). |
-| `make test` | Runs the unit tests only (`./mvnw -B -DskipITs test`). Docker is not necessary. |
-| `make fmt` | Formats the Java code and the POMs (`./mvnw -q spotless:apply`). |
-| `make new-adr title="..."` | Makes the next ADR file from `docs/adr/_template.md`. |
-
-The integration tests in `store-postgres-jsonb-adapter` start PostgreSQL 18 in Docker through Testcontainers.
-
-If `spotless:check` fails at `verify`, run `make fmt`. Then run `make verify` again.
-
-## Local setup
-
-Maven reads the parent POM and the Sequeless libraries from GitHub Packages. GitHub Packages requires a token, also for
-public packages.
-
-1. Make a GitHub token with the `read:packages` scope.
-2. Export the token as `GITHUB_PACKAGES_TOKEN` before you run Maven.
-3. Add a server with the id `github` to `~/.m2/settings.xml`. Set its password to `${env.GITHUB_PACKAGES_TOKEN}`.
-
-The `sequeless-build` README shows the full server entry. CI uses the organization secret `PACKAGES_READ_TOKEN`.
-
-## Release
-
-release-please runs in manifest mode, with one package for each module (`release-please-config.json`). Each package
-has its own tag, for example `store-core-v0.1.1`. The release workflow runs on each push to `main`. It calls the
-reusable `maven-release` workflow from `sequeless-build`.
-
-Do not edit a `CHANGELOG.md` file. release-please writes each one.
-
 ## Direction
 
 This repository has no open feature or bug issue. The only open issue is
-[#1](https://github.com/sequeless/sequeless-store/issues/1), the Renovate dependency dashboard. On 2026-12-03, the
-dashboard shows these updates as waiting for their schedule:
-
-- `sequeless-bom` from 0.3.2 to 0.9.0.
-- `spring-boot-dependencies` from 4.1.1 to 4.2.0, and `jackson-bom`.
-- `actions/checkout` and `actions/setup-node` to v7, and Node to 26, in the PR title workflow.
-- A new digest of `actions/setup-java`.
+[#1](https://github.com/sequeless/sequeless-store/issues/1), the Renovate dependency dashboard.
 
 On 2026-12-03, 13 pull requests are closed, and 11 of them are merged. The merged pull requests cover the first copy (#3), the
 releases (#4, #12, #13), CI (#5, #7, #8, #14) and documentation (#9, #10, #11).
@@ -351,11 +330,24 @@ Two questions are open in the repository text. [`PROVENANCE.md`](PROVENANCE.md) 
 - Which repository must hold the host rule `noAdapterDependsOnCore`.
 - When to correct the copied javadoc that names prototype items.
 
-## Documents
+## Documentation
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to make, check and merge a change.
-- [`GLOSSARY.md`](GLOSSARY.md): the domain terms.
 - [`docs/table-contract.md`](docs/table-contract.md): the tables that other repositories read, and the migration rules.
+- [`GLOSSARY.md`](GLOSSARY.md): the domain terms.
 - [`docs/adr/`](docs/adr/): the architecture decisions.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to make, check and merge a change.
 - [`PROVENANCE.md`](PROVENANCE.md): the copy from the prototype and each difference from it.
-- [`LICENSE`](LICENSE): Apache License 2.0.
+
+## Related repositories
+
+- `sequeless-build`: supplies the parent POM, the reusable CI, CodeQL and release workflows, and the `sequeless-bom` in Status. Renovate updates their versions.
+- `sequeless-expression`: supplies `expression-api`, a released contract library that the store uses.
+- `sequeless-filter`: supplies `filter-core`, a released contract library that the store uses.
+- `sequeless-kernel`: supplies `kernel-identity` and `kernel-values`, released contract libraries that the store uses.
+- `sequeless-ontology`: supplies released contract libraries that the store uses. Its `ontology-postgres-adapter` reads `sq_ontology_document`, and its tests use the migrations of `store-postgres-jsonb-adapter` to make that table.
+- `sequeless-prototype`: the host. Its `sequeless-app` uses `store-core` and `store-postgres-jsonb-adapter`, and its tests also use `store-testkit`. The host builds the use cases and the adapters in its Spring configuration, and its `OutboxRelay` reads outbox rows through `OutboxPort.claimNext`. The host implements the two ports that this repository does not implement: `PermitAllAuthorizationPort` implements `AuthorizationPort`, and `ShaclValidationPort` implements `ValidationPort`. This repository is a copy of the prototype's Command side, with the changes that [`PROVENANCE.md`](PROVENANCE.md) lists.
+- `sequeless-query`: the Query side. Its `query-postgres-jsonb-adapter` reads `sq_object`. [`docs/table-contract.md`](docs/table-contract.md) lists each table that other repositories read.
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
