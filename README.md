@@ -172,7 +172,7 @@ Maven reads the parent POM and the Sequeless libraries from GitHub Packages. Git
 2. Export the token as `GITHUB_PACKAGES_TOKEN` before you run Maven.
 3. Add a server with the id `github` to `~/.m2/settings.xml`. Set its password to `${env.GITHUB_PACKAGES_TOKEN}`.
 
-The `sequeless-build` README shows the full server entry. CI uses the organization secret `PACKAGES_READ_TOKEN`, or the default `GITHUB_TOKEN` when that secret is not set.
+The `sequeless-build` README shows the full server entry. CI reads the organization secret `PACKAGES_READ_TOKEN`.
 
 ```bash
 make verify   # builds all modules, runs all tests and the quality gates (./mvnw -B verify)
@@ -187,148 +187,15 @@ If `spotless:check` fails at `verify`, run `make fmt`. Then run `make verify` ag
 
 ## How a write works
 
-### Add a business object
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Caller
-    participant S as DefaultBusinessObjectService
-    participant Src as SchemaSource and BehaviourSource
-    participant Authz as AuthorizationPort
-    participant Val as ValidationPort
-    participant Store as PostgresObjectStore
-    participant DB as PostgreSQL
-    Caller->>S: add(scope, type, properties)
-    S->>Src: read the schema and the behaviour of the tenant
-    S->>S: resolve the type
-    S->>Authz: decide(scope, ADD, type IRI)
-    Authz-->>S: AccessDecision
-    S->>S: coerce the values and run the structural checks
-    S->>Val: validate(scope, schema, candidate)
-    Val-->>S: violations
-    S->>Store: commit(scope, change set with Create and ObjectCreated)
-    Store->>DB: BEGIN
-    Store->>DB: INSERT sq_object row with version 1
-    Store->>DB: INSERT sq_outbox row of kind ObjectCreated
-    Store->>DB: COMMIT
-    Store-->>S: CommitResult
-    S-->>Caller: BusinessObject
-```
-
-Source: `DefaultBusinessObjectService.java:127-178`, `PostgresObjectStore.java:113-138`.
-
-- A denied decision stops the call with `AuthorizationException`. A violation stops it with `ValidationException`. The
-  commit does not occur in these two cases.
-- `edit` follows the same steps. It also reads the current object, and it writes version + 1 with an `ObjectUpdated`
-  entry.
-- `delete` reads only the schema, and it does not call `ValidationPort`. Its `ObjectDeleted` entry holds a snapshot of
-  the properties.
-- For an update or a delete, the commit locks the row with `SELECT ... FOR UPDATE`. A different stored version causes
-  `StaleObjectException` (`PostgresObjectStore.java:192-209`).
-
-### Fire a transition
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Caller
-    participant T as DefaultTransitionService
-    participant Authz as AuthorizationPort
-    participant Store as ObjectStorePort
-    participant SM as StateMachineInterpreter
-    participant Expr as ExpressionPort
-    participant Auto as AutomationSource
-    Caller->>T: fire(scope, type, id, transitionName, expectedVersion)
-    T->>T: read the schema and the behaviour, resolve the type
-    T->>Authz: decide(scope, TRANSITION, type IRI)
-    T->>Store: find(scope, id)
-    Store-->>T: BusinessObject in state S
-    T->>SM: availableTransitions(scope, behaviour, object)
-    SM->>Expr: evaluate each guard
-    SM-->>T: available transitions
-    T->>T: match the transition from state S, check the USER_ACTION trigger
-    T->>Auto: automation(tenant)
-    T->>T: check that all parts have the same ontology version
-    T->>Store: commit(scope, change set with Update to state T and TransitionFired)
-    Store-->>T: CommitResult
-    T-->>Caller: BusinessObject in state T
-```
-
-Source: `DefaultTransitionService.java:114-161`, `:324-360`.
-
-- `fire` accepts only a transition with a user-action trigger. It does not call `ValidationPort`, because a transition
-  changes only the state.
-- `signal` fires the first transition from the current state that has an external signal trigger with the given name.
-- `fireAutomated` is for automation. It does not authorize, and it returns an empty result on a mismatch.
-- Each of the three methods commits one `Update` and one `TransitionFired` entry in one change set.
-
-### Recompute a materialised property
-
-`DefaultDerivationRecomputer.recompute` reads an outbox entry and finds each target object that a derivation rule links
-to the changed object. For each target, it calculates the value through `QueryPort` or a `DerivationPlugin`. It commits
-only a changed value. It tries again on `StaleObjectException`, up to `maxAttempts` times. It does not authorize or
-validate this write (`DefaultDerivationRecomputer.java:108-251`).
+Each write passes through the use case, the authorization and validation ports, and then one commit. The commit also writes an outbox entry. See [How a write works](docs/how-a-write-works.md).
 
 ## Lifecycles
 
-### Business object
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Live: add (version 1, initial state if the type has a state machine)
-    Live --> Live: edit (version + 1)
-    Live --> Live: fire, signal or fireAutomated (state S to state T, version + 1)
-    Live --> Deleted: delete (deleted_at set, version + 1)
-    Deleted --> [*]
-    note right of Deleted
-        find and typesOf skip the row.
-        No code clears deleted_at.
-    end note
-```
-
-A transition starts from the current state. An object of a type without a state machine has no state, so it cannot
-transition (`DefaultTransitionService.java:146-148`).
-
-### Outbox row
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Pending: commit inserts the row (processed_at NULL, fail_count 0)
-    Pending --> Processed: handler returns (processed_at set in the same transaction)
-    Pending --> Pending: handler throws (transaction cancelled, then fail_count + 1)
-    Pending --> DeadLettered: third failure (dead_lettered_at and error set)
-    Processed --> [*]
-    DeadLettered --> [*]
-    note right of Pending
-        claimNext takes the oldest row of a requested kind
-        with FOR UPDATE SKIP LOCKED.
-    end note
-```
-
-Source: `PostgresOutboxPort.java:69-152`.
-
-- `claimNext` claims one row, calls the handler and sets `processed_at`, all in one transaction.
-- If the handler throws an exception, the database cancels that transaction. A second transaction then adds one to
-  `fail_count`.
-- At three failures, the row gets `dead_lettered_at` and `error`, and `claimNext` skips it. Its `processed_at` stays
-  NULL.
-- Migrations V8, V9 and V11 set `processed_at` on open rows of older kinds, for example `ActionRequest`.
+Business objects and outbox rows move through defined states. See [Lifecycles](docs/lifecycles.md).
 
 ## Direction
 
-This repository has no open feature or bug issue. The only open issue is
-[#1](https://github.com/sequeless/sequeless-store/issues/1), the Renovate dependency dashboard.
-
-On 2026-12-03, 13 pull requests are closed, and 11 of them are merged. The merged pull requests cover the first copy (#3), the
-releases (#4, #12, #13), CI (#5, #7, #8, #14) and documentation (#9, #10, #11).
-
-Two questions are open in the repository text. [`PROVENANCE.md`](PROVENANCE.md) records both:
-
-- Which repository must hold the host rule `noAdapterDependsOnCore`.
-- When to correct the copied javadoc that names prototype items.
+Open questions and the state of open work are in [Direction](docs/direction.md).
 
 ## Documentation
 
