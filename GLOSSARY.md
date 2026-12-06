@@ -1,6 +1,6 @@
 # Glossary
 
-Domain terms for this repository. Each term names the code or the document that defines it. `docs/agents/domain.md`
+Domain terms for this repository. Each term names the code or the document that defines it. `docs/agents/domain.md` in sequeless-home
 gives the rules for this file.
 
 **Business object**: A typed record that the store keeps for one tenant. It has an id, a type, a version, an optional
