@@ -4,6 +4,9 @@
     * org.sequeless:store-core bumped to 0.1.1,
     * org.sequeless:store-testkit bumped to 0.1.1
 
+* The following workspace dependencies were updated
+    * org.sequeless:store-testkit bumped to 0.3.0
+
 ## [0.3.0](https://github.com/sequeless/sequeless-store/compare/store-postgres-jsonb-adapter-v0.2.0...store-postgres-jsonb-adapter-v0.3.0) (2026-12-07)
 
 

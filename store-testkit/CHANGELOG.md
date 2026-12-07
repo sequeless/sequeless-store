@@ -6,6 +6,19 @@
 * The following workspace dependencies were updated
     * org.sequeless:store-core bumped to 0.2.0
 
+## [0.3.0](https://github.com/sequeless/sequeless-store/compare/store-testkit-v0.2.1...store-testkit-v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **store-testkit:** copy the Command doubles, fixtures and contracts (Refs sequeless/sequeless-prototype[#46](https://github.com/sequeless/sequeless-store/issues/46)) ([1f35af3](https://github.com/sequeless/sequeless-store/commit/1f35af31d0075a01e34c80e81138557e02944b8a))
+
+
+### Documentation
+
+* fix unresolved javadoc links (Refs sequeless/sequeless-prototype[#46](https://github.com/sequeless/sequeless-store/issues/46)) ([d8edf03](https://github.com/sequeless/sequeless-store/commit/d8edf035a6a3effb8cc2c08dd083fa099db11263))
+* replace javadoc links to host types with code text (Refs sequeless/sequeless-prototype[#46](https://github.com/sequeless/sequeless-store/issues/46)) ([7bde567](https://github.com/sequeless/sequeless-store/commit/7bde567359406de34ad1506a9c611aa6c1de6d02))
+
 ## [0.2.0](https://github.com/sequeless/sequeless-store/compare/store-testkit-v0.1.1...store-testkit-v0.2.0) (2026-11-29)
 
 
