@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/sequeless/sequeless-store/compare/store-core-v0.1.1...store-core-v0.2.0) (2026-12-07)
+
+
+### Features
+
+* **store:** add a read port over automation run history ([57cbd58](https://github.com/sequeless/sequeless-store/commit/57cbd586c624d32848016595651d8efd2b265425))
+
 ## [0.1.1](https://github.com/sequeless/sequeless-store/compare/store-core-v0.1.0...store-core-v0.1.1) (2026-11-29)
 
 

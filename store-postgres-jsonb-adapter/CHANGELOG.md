@@ -4,6 +4,20 @@
     * org.sequeless:store-core bumped to 0.1.1,
     * org.sequeless:store-testkit bumped to 0.1.1
 
+## [0.3.0](https://github.com/sequeless/sequeless-store/compare/store-postgres-jsonb-adapter-v0.2.0...store-postgres-jsonb-adapter-v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **store:** add a read port over automation run history ([57cbd58](https://github.com/sequeless/sequeless-store/commit/57cbd586c624d32848016595651d8efd2b265425))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+    * org.sequeless:store-core bumped to 0.2.0,
+    * org.sequeless:store-testkit bumped to 0.2.1
+
 ## [0.2.0](https://github.com/sequeless/sequeless-store/compare/store-postgres-jsonb-adapter-v0.1.1...store-postgres-jsonb-adapter-v0.2.0) (2026-11-29)
 
 
