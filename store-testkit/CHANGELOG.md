@@ -3,6 +3,9 @@
 * The following workspace dependencies were updated
     * org.sequeless:store-core bumped to 0.1.1
 
+* The following workspace dependencies were updated
+    * org.sequeless:store-core bumped to 0.2.0
+
 ## [0.2.0](https://github.com/sequeless/sequeless-store/compare/store-testkit-v0.1.1...store-testkit-v0.2.0) (2026-11-29)
 
 
