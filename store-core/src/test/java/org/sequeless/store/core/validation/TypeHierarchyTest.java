@@ -21,7 +21,7 @@ import org.sequeless.spi.object.TypeRef;
  */
 class TypeHierarchyTest {
 
-    private static final String NS = "https://sequeless.dev/ns/ref#";
+    private static final String NS = "https://sequeless.org/ns/ref#";
     private static final String DELIVERABLE_IRI = NS + "Deliverable";
     private static final String WORK_ITEM_IRI = NS + "WorkItem";
     private static final String TASK_IRI = NS + "Task";

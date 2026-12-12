@@ -122,7 +122,7 @@ public final class Fixtures {
                 new OntologyVersion(1),
                 REFERENCE_ONTOLOGY_IRI,
                 Optional.empty(),
-                Map.of("ex", REFERENCE_ONTOLOGY_IRI + "#", "sq", "https://sequeless.dev/ns/meta#"),
+                Map.of("ex", REFERENCE_ONTOLOGY_IRI + "#", "sq", "https://sequeless.org/ns/meta#"),
                 types);
     }
 

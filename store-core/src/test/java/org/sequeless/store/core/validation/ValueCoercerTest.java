@@ -42,7 +42,7 @@ import org.sequeless.store.spi.Violation;
  */
 class ValueCoercerTest {
 
-    private static final String NS = "https://sequeless.dev/ns/ref#";
+    private static final String NS = "https://sequeless.org/ns/ref#";
     private static final String TITLE_IRI = NS + "title";
     private static final String PRIORITY_IRI = NS + "priority";
     private static final String ESTIMATED_HOURS_IRI = NS + "estimatedHours";

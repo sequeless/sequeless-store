@@ -35,7 +35,7 @@ import org.sequeless.store.api.ObjectState;
  */
 class StateMachineInterpreterTest {
 
-    private static final String NS = "https://sequeless.dev/ns/interpreter-test#";
+    private static final String NS = "https://sequeless.org/ns/interpreter-test#";
     private static final String PROJECT_IRI = NS + "Project";
     private static final String TASK_IRI = NS + "Task";
     private static final String DRAFT_IRI = NS + "Draft";
