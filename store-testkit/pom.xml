@@ -54,6 +54,32 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <!-- Ontology artifacts the store-testkit fixtures copy into compiled classes. Managed here, so every path resolves to one version and the release gate passes. -->
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>ontology-testfixtures</artifactId>
+        <version>0.5.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>ontology-core</artifactId>
+        <version>0.4.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>schema-contract</artifactId>
+        <version>0.3.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>behaviour-contract</artifactId>
+        <version>0.4.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>automation-contract</artifactId>
+        <version>0.4.1</version>
+      </dependency>
       <dependency>
         <groupId>org.sequeless</groupId>
         <artifactId>sequeless-bom</artifactId>
