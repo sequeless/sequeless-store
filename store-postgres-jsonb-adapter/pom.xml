@@ -45,6 +45,32 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <!-- Ontology artifacts that the testkit fixtures use. Managed here, so the IT classpath matches the sequeless.org namespace. -->
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>ontology-testfixtures</artifactId>
+        <version>0.5.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>ontology-core</artifactId>
+        <version>0.4.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>schema-contract</artifactId>
+        <version>0.3.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>behaviour-contract</artifactId>
+        <version>0.4.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.sequeless</groupId>
+        <artifactId>automation-contract</artifactId>
+        <version>0.4.1</version>
+      </dependency>
       <dependency>
         <groupId>org.sequeless</groupId>
         <artifactId>sequeless-bom</artifactId>
