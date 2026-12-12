@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/sequeless/sequeless-store/compare/store-core-v0.2.0...store-core-v0.2.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* use the sequeless.org namespace IRIs ([0392e1b](https://github.com/sequeless/sequeless-store/commit/0392e1b22a3ed7dcef7fbb5cfbac16708533e85c))
+
 ## [0.2.0](https://github.com/sequeless/sequeless-store/compare/store-core-v0.1.1...store-core-v0.2.0) (2026-12-07)
 
 
