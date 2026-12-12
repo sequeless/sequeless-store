@@ -6,6 +6,19 @@
 * The following workspace dependencies were updated
     * org.sequeless:store-core bumped to 0.2.0
 
+## [0.3.1](https://github.com/sequeless/sequeless-store/compare/store-testkit-v0.3.0...store-testkit-v0.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* use the sequeless.org namespace IRIs ([0392e1b](https://github.com/sequeless/sequeless-store/commit/0392e1b22a3ed7dcef7fbb5cfbac16708533e85c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+    * org.sequeless:store-core bumped to 0.2.1
+
 ## [0.3.0](https://github.com/sequeless/sequeless-store/compare/store-testkit-v0.2.1...store-testkit-v0.3.0) (2026-12-07)
 
 
