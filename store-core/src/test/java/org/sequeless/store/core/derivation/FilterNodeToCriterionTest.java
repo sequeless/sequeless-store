@@ -188,7 +188,6 @@ class FilterNodeToCriterionTest {
 
     @Test
     void convertsDecimalNodeOnIntegerKindAsDecimal() {
-        // The bridge keeps a DecimalNode on an integer kind as a decimal.
         assertThat(valueOf(COUNT, DecimalNode.valueOf(new BigDecimal("3.0"))))
                 .isEqualTo(Value.decimal(new BigDecimal("3.0")));
         assertThat(valueOf(BIG, DecimalNode.valueOf(new BigDecimal("3.5"))))
