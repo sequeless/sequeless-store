@@ -200,7 +200,7 @@ class DefaultDerivationRecomputerTest {
         FakeObjectStorePort store = new FakeObjectStorePort();
         store.seed(project(projectId, 3, 0));
         store.seed(task(taskId, projectId));
-        FakeQueryPort queryPort = new FakeQueryPort(2); // two open tasks now
+        FakeQueryPort queryPort = new FakeQueryPort(2);
         DefaultDerivationRecomputer recomputer = recomputer(store, queryPort, true, 8);
 
         recomputer.recompute(ALICE, objectUpdatedEvent(taskId));

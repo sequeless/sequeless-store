@@ -248,7 +248,6 @@ public final class DefaultDerivationRecomputer implements DerivationRecomputer {
                     throw e;
                 }
                 sleepJittered(attempt);
-                // Loop again: re-read, re-aggregate, recompute from scratch.
             }
         }
     }
