@@ -16,11 +16,15 @@ class StaleObjectExceptionTest {
 
         assertThat(exception.objectId()).isEqualTo(id);
         assertThat(exception.expectedVersion()).isEqualTo(5);
-        assertThat(exception.getMessage()).contains(id.toString()).contains("5");
+        assertThat(exception.getMessage())
+                .isEqualTo("Stale version for " + id.value() + ": expected 5")
+                .doesNotContain("ObjectId[");
     }
 
     @Test
     void rejectsNullObjectId() {
-        assertThatNullPointerException().isThrownBy(() -> new StaleObjectException(null, 5));
+        assertThatNullPointerException()
+                .isThrownBy(() -> new StaleObjectException(null, 5))
+                .withMessage("objectId must not be null");
     }
 }
