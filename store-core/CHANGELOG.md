@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/sequeless/sequeless-store/compare/store-core-v0.2.1...store-core-v0.2.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* show the plain object id in the stale version message ([c050a0c](https://github.com/sequeless/sequeless-store/commit/c050a0c68b3fe80684ac87b83732fc750e3bf32b)), closes [#28](https://github.com/sequeless/sequeless-store/issues/28)
+
 ## [0.2.1](https://github.com/sequeless/sequeless-store/compare/store-core-v0.2.0...store-core-v0.2.1) (2026-12-12)
 
 
